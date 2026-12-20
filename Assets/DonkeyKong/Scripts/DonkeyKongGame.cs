@@ -14,6 +14,7 @@ namespace DonkeyKong
         [SerializeField] private DonkeyKongPlayer _playerPrefab;
         [SerializeField] private bool _useHumanControls;
         [SerializeField] private DonkeyKongConfig _config = DonkeyKongConfig.Default;
+        [SerializeField] private bool _drawPathGizmos = true;
 
         
         public event Action OnSimulationDone;
@@ -26,9 +27,29 @@ namespace DonkeyKong
         private DonkeyKongGround[] m_Grounds;
         private DonkeyKongWall[] m_Walls;
         private DonkeyKongLadder[] m_Ladders;
+        private DonkeyKongPathProgress m_PathProgress;
         private Random m_Random;
         private bool m_IsStarted;
 
+
+        private void OnDrawGizmos()
+        {
+            if (!_drawPathGizmos) return;
+
+            var pathProgress = m_PathProgress;
+            if (pathProgress == null)
+            {
+                if (!_startPoint) return;
+
+                var princess = GetComponentInChildren<DonkeyKongPrincess>(true);
+                if (!princess) return;
+
+                var ladders = GetComponentsInChildren<DonkeyKongLadder>(true);
+                pathProgress = new DonkeyKongPathProgress(_startPoint.position, princess.GetCenter(), ladders);
+            }
+
+            pathProgress.DrawGizmos();
+        }
 
         private void Update()
         {
@@ -79,6 +100,7 @@ namespace DonkeyKong
             m_Grounds = GetComponentsInChildren<DonkeyKongGround>(true);
             m_Walls = GetComponentsInChildren<DonkeyKongWall>(true);
             m_Ladders = GetComponentsInChildren<DonkeyKongLadder>(true);
+            m_PathProgress = new DonkeyKongPathProgress(_startPoint.position, m_Princess.GetCenter(), m_Ladders);
             m_Monkey.ResetState();
         }
 
@@ -139,6 +161,11 @@ namespace DonkeyKong
         public DonkeyKongLadder[] GetLadders()
         {
             return m_Ladders;
+        }
+
+        public float GetPathProgress(Vector2 position, DonkeyKongLadder climbingLadder)
+        {
+            return m_PathProgress.EvaluateProgress(position, climbingLadder);
         }
 
         public DonkeyKongConfig GetConfig()

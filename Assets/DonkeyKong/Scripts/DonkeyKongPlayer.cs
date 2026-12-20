@@ -31,17 +31,14 @@ namespace DonkeyKong
         private IGeneticAlgorithmBrain m_Brain;
         private DonkeyKongGame m_Game;
         private PlayerState m_State;
-        private float m_JumpStartPositionY;
+        private float m_LastGroundedY;
         private float m_VerticalVelocity;
         private bool m_IsGrounded;
         private int m_FrameIndex = -1;
         private bool m_IsStop;
 
         private DonkeyKongLadder m_ClimbingLadder;
-        private float m_LadderUpDistance;
-        private float m_LadderDownDistance;
-        private float m_GoLeftDistance;
-        private float m_GoRightDistance;
+        private float m_MaxPathProgress;
         private List<DonkeyKongBarrel> m_EscapedBarrels = new();
         
 
@@ -82,7 +79,11 @@ namespace DonkeyKong
             CheckBarrelJumpEscape();
             UseLadder();
             
-            if (m_State is PlayerState.ClimbLadder) return;
+            if (m_State is PlayerState.ClimbLadder)
+            {
+                UpdateMaxPathProgress();
+                return;
+            }
             
             HorizontalMovement();
             ApplyGravity();
@@ -92,6 +93,7 @@ namespace DonkeyKong
             Jump();
             
             transform.position += Vector3.up * (m_VerticalVelocity * m_Game.GetDeltaTime());
+            UpdateMaxPathProgress();
         }
 
 
@@ -112,7 +114,6 @@ namespace DonkeyKong
                 var jumpSpeed = Mathf.Sqrt(2 * maxHeight * gravity);
                 m_VerticalVelocity = jumpSpeed;
                 m_State = PlayerState.Jump;
-                m_JumpStartPositionY = transform.position.y;
             }
         }
         
@@ -130,8 +131,6 @@ namespace DonkeyKong
                 var position = transform.position;
                 var x = position.x + m_Game.GetDeltaTime() * speed;
                 position.x = Mathf.Min(x, 4.14f);
-                var dist = Mathf.Abs(transform.position.x - position.x);
-                m_GoRightDistance += dist;
                 transform.position = position;
                 UpdateFacingDirection(true);
 
@@ -146,8 +145,6 @@ namespace DonkeyKong
                 var position = transform.position;
                 var x = position.x - m_Game.GetDeltaTime() * speed;
                 position.x = Mathf.Max(x, -4.14f);
-                var dist = Mathf.Abs(transform.position.x - position.x);
-                m_GoLeftDistance += dist;
                 transform.position = position;
                 UpdateFacingDirection(false);
                 
@@ -282,6 +279,7 @@ namespace DonkeyKong
                     m_IsGrounded = true;
                     m_VerticalVelocity = 0f;
                     transform.position = point;
+                    m_LastGroundedY = point.y;
                 }
             }
         }
@@ -336,6 +334,7 @@ namespace DonkeyKong
                         if (Collisions2D.CheckCircleAndAxisAlignedRect(playerBottom, 0f, ladder.GetTopRectCenter(), ladder.GetTopRectSize()))
                         {
                             m_State = PlayerState.Idle;
+                            m_ClimbingLadder = null;
                         }
                     }
                 }
@@ -344,11 +343,6 @@ namespace DonkeyKong
                 {
                     var dist = m_Game.GetDeltaTime() * climbSpeed;
                     transform.position += Vector3.up * dist;
-
-                    if (m_ClimbingLadder && !m_ClimbingLadder.IsBroken())
-                    {
-                        m_LadderUpDistance += dist;
-                    }
                 } 
                 
                 else if (climbDown)
@@ -360,6 +354,7 @@ namespace DonkeyKong
                         if (Collisions2D.CheckCircleAndAxisAlignedRect(playerBottom, 0f, ladder.GetBottomRectCenter(), ladder.GetBottomRectSize()))
                         {
                             m_State = PlayerState.Idle;
+                            m_ClimbingLadder = null;
                         }
                     }
 
@@ -367,11 +362,6 @@ namespace DonkeyKong
                     {
                         var dist = m_Game.GetDeltaTime() * climbSpeed;
                         transform.position += Vector3.down * dist;
-                        
-                        if (m_ClimbingLadder && !m_ClimbingLadder.IsBroken())
-                        {
-                            m_LadderDownDistance += dist;
-                        }
                     }
                 }
             }
@@ -391,6 +381,7 @@ namespace DonkeyKong
         public void SetPosition(Vector2 position)
         {
             transform.position = position;
+            m_LastGroundedY = position.y;
         }
 
         public Vector2 GetCenter()
@@ -405,20 +396,18 @@ namespace DonkeyKong
 
         public void ResetState()
         {
+            var startPosition = m_Game.GetStartPosition();
             m_State = PlayerState.Idle;
-            m_JumpStartPositionY = 0f;
+            m_LastGroundedY = startPosition.y;
             m_VerticalVelocity = 0f;
             m_IsGrounded = false;
             m_FrameIndex = -1;
             m_IsStop = false;
-            m_LadderUpDistance = 0f;
-            m_LadderDownDistance = 0f;
-            m_GoLeftDistance = 0f;
-            m_GoRightDistance = 0f;
+            m_MaxPathProgress = 0f;
             m_ClimbingLadder = null;
             m_EscapedBarrels.Clear();
             
-            SetPosition(m_Game.GetStartPosition());
+            SetPosition(startPosition);
         }
 
         public IGeneticAlgorithmBrain GetBrain()
@@ -455,35 +444,33 @@ namespace DonkeyKong
             OnAnyStop?.Invoke(this);
         }
         
-        public float GetFitness()
+        private void UpdateMaxPathProgress()
+        {
+            var progress = EvaluateCurrentPathProgress();
+            if (progress > m_MaxPathProgress)
+            {
+                m_MaxPathProgress = progress;
+            }
+        }
+
+        private float EvaluateCurrentPathProgress()
         {
             var position = (Vector2) transform.position;
-            var targetPosition = m_Game.GetPrincess().GetCenter();
 
-            if (m_State is PlayerState.Jump)
+            if (m_ClimbingLadder == null && !m_IsGrounded && position.y > m_LastGroundedY)
             {
-                position.y = m_JumpStartPositionY;
+                position.y = m_LastGroundedY;
             }
-            
-            var sqrDistance = Vector2.SqrMagnitude(targetPosition - position);
-            var distanceFitness = 1f / (1f + sqrDistance);
-            var barrelEscapeFitness = m_EscapedBarrels.Count;
-            var winFitness = m_State is PlayerState.Win
-                ? 1f / (1f + m_FrameIndex)
-                : 0f;
-            var dieFitness = m_State is PlayerState.Dead ? -1f : 0f;
-            var heightFitness = position.y;
 
-            return distanceFitness * 0f +
-                   barrelEscapeFitness * 0f +
-                   m_LadderUpDistance * 0.1f +
-                   m_LadderDownDistance * -0.11f +
-                   m_GoRightDistance * 0.1f +
-                   m_GoLeftDistance * 0f +
-                   winFitness * 0f +
-                   dieFitness * 0f +
-                   heightFitness * 1f +
-                   4.2f;
+            return m_Game.GetPathProgress(position, m_ClimbingLadder);
+        }
+
+        public float GetFitness()
+        {
+            var currentProgress = EvaluateCurrentPathProgress();
+            var pathProgress = currentProgress * 0.75f + m_MaxPathProgress * 0.25f;
+
+            return pathProgress + 0.05f;
         }
     }
 }

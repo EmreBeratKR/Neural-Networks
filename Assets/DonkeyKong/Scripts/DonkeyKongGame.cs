@@ -30,21 +30,20 @@ namespace DonkeyKong
         private bool m_IsStarted;
 
 
-        private void Awake()
+        private void Update()
         {
-            DonkeyKongPlayer.OnAnyStop += OnAnyPlayerStop;
-        }
+            if (!m_IsStarted) return;
 
-        private void OnDestroy()
-        {
-            DonkeyKongPlayer.OnAnyStop -= OnAnyPlayerStop;
-        }
+            m_Monkey.Step();
 
+            for (var i = 0; i < m_Players.Count; i++)
+            {
+                m_Players[i].Step();
+            }
 
-        private void OnAnyPlayerStop(DonkeyKongPlayer player)
-        {
             if (IsGameDone())
             {
+                m_IsStarted = false;
                 OnSimulationDone?.Invoke();
             }
         }
@@ -80,6 +79,7 @@ namespace DonkeyKong
             m_Grounds = GetComponentsInChildren<DonkeyKongGround>(true);
             m_Walls = GetComponentsInChildren<DonkeyKongWall>(true);
             m_Ladders = GetComponentsInChildren<DonkeyKongLadder>(true);
+            m_Monkey.ResetState();
         }
 
         public void ResetState()

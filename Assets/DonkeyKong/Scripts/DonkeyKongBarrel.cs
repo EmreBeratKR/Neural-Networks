@@ -45,25 +45,26 @@ namespace DonkeyKong
         }
 
 
-        private void Update()
+        public void Step()
         {
+            var dt = m_Game.GetDeltaTime();
             var gravity = -9.81f * m_Game.GetConfig().barrelGravity;
             var speed = m_Game.GetConfig().barrelHorizontalSpeed;
             
-            TryFallFromLadder();
+            TryFallFromLadder(dt);
             
             _animator.SetBool("isLadderRoll", m_IsFallingFromLadder);
             
             if (m_IsFallingFromLadder) return;
             
-            m_VerticalVelocity += gravity * Time.deltaTime;
+            m_VerticalVelocity += gravity * dt;
             
             CollideWithGround();
             CollideWithWall();
 
             var horizontalVelocity = speed * (m_IsGoingLeft ? -1f : 1f);
             _animator.SetFloat("roll", m_IsGoingLeft ? 1f : -1f);
-            transform.position += new Vector3(horizontalVelocity, m_VerticalVelocity) * Time.deltaTime;
+            transform.position += new Vector3(horizontalVelocity, m_VerticalVelocity) * dt;
             
             DestroyIfFell();
         }
@@ -113,12 +114,12 @@ namespace DonkeyKong
             }
         }
 
-        private void TryFallFromLadder()
+        private void TryFallFromLadder(float dt)
         {
             if (m_IsFallingFromLadder)
             {
                 var ladderFallSpeed = m_Game.GetConfig().barrelLadderFallSpeed;
-                transform.position += Vector3.down * (Time.deltaTime * ladderFallSpeed);
+                transform.position += Vector3.down * (dt * ladderFallSpeed);
                 
                 var grounds = m_Game.GetGrounds();
 

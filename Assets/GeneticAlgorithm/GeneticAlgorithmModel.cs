@@ -284,20 +284,27 @@ namespace GeneticAlgorithm
         
         private void CreateNextPopulation()
         {
-            var eliteCount = Mathf.RoundToInt(m_Population.Length * m_Parameters.elitismRate);
-            var elites = m_Population.OrderByDescending(e => e.GetFitness()).Take(eliteCount).ToArray();
+            var eliteCount = Mathf.Clamp(Mathf.RoundToInt(m_Population.Length * m_Parameters.elitismRate), 0, m_Population.Length);
+            var eliteIndices = Enumerable.Range(0, m_Population.Length)
+                .OrderByDescending(i => m_FitnessValues[i])
+                .Take(eliteCount)
+                .ToArray();
+
+            var nextBrains = new IGeneticAlgorithmBrain[m_Population.Length];
 
             for (var i = 0; i < eliteCount; i++)
             {
-                var brain = elites[i].GetBrain().Copy();
-                m_Population[i].SetBrain(brain);
-                m_Population[i].ResetState();
+                nextBrains[i] = m_Population[eliteIndices[i]].GetBrain().Copy();
             }
-            
+
             for (var i = eliteCount; i < m_Population.Length; i++)
             {
-                var brain = ReproduceNewBrainFromPopulation(m_Population, m_Parameters);
-                m_Population[i].SetBrain(brain);
+                nextBrains[i] = ReproduceNewBrainFromPopulation(m_Population, m_Parameters);
+            }
+
+            for (var i = 0; i < m_Population.Length; i++)
+            {
+                m_Population[i].SetBrain(nextBrains[i]);
                 m_Population[i].ResetState();
             }
 

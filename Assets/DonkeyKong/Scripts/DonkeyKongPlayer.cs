@@ -53,7 +53,7 @@ namespace DonkeyKong
             Gizmos.DrawWireSphere(center, radius);
         }
 
-        private void Update()
+        public void Step()
         {
             if (!m_Game.IsStarted()) return;
 

@@ -13,14 +13,13 @@ namespace DonkeyKong
         [SerializeField] private Vector2 _size;
 
 
-        private List<DonkeyKongBarrel> m_Barrels;
-        private float m_LastThrowTime;
+        private readonly List<DonkeyKongBarrel> m_Barrels = new();
+        private float m_ElapsedTime;
         private bool m_Throwing;
 
 
         private void Awake()
         {
-            m_Barrels = new List<DonkeyKongBarrel>();
             DonkeyKongBarrel.OnAnyDestroyed += OnBarrelDestroyed;
         }
 
@@ -37,21 +36,32 @@ namespace DonkeyKong
             Gizmos.DrawWireCube(center, size);
         }
 
-        private void Update()
+        public void Step()
         {
             var barrelThrowInterval = _game.GetConfig().barrelThrowInterval;
-            var elapsedTime = Time.time - m_LastThrowTime;
+            m_ElapsedTime += _game.GetDeltaTime();
 
-            if (!m_Throwing && elapsedTime + 0.67f > barrelThrowInterval)
+            if (!m_Throwing && m_ElapsedTime + 0.67f > barrelThrowInterval)
             {
                 m_Throwing = true;
                 _animator.SetTrigger("throwBarrel");
             }
+
+            for (var i = 0; i < m_Barrels.Count; )
+            {
+                var barrel = m_Barrels[i];
+                barrel.Step();
+
+                if (i < m_Barrels.Count && m_Barrels[i] == barrel)
+                {
+                    i++;
+                }
+            }
             
-            if (elapsedTime > barrelThrowInterval)
+            if (m_ElapsedTime > barrelThrowInterval)
             {
                 m_Throwing = false;
-                m_LastThrowTime = Time.time;
+                m_ElapsedTime = 0f;
                 ThrowBarrel();
             }
         }
@@ -92,11 +102,12 @@ namespace DonkeyKong
         {
             foreach (var barrel in m_Barrels)
             {
+                barrel.gameObject.SetActive(false);
                 Destroy(barrel.gameObject);
             }
             m_Barrels.Clear();
             m_Throwing = false;
-            m_LastThrowTime = Time.time;
+            m_ElapsedTime = 0f;
         }
     }
 }

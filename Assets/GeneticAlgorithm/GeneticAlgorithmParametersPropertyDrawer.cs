@@ -16,6 +16,8 @@ namespace GeneticAlgorithm
         
         private SerializedProperty m_IsFrameDependentProp;
         private SerializedProperty m_FramesPerSecondProp;
+        private SerializedProperty m_FramesPerActionProp;
+        private SerializedProperty m_StepsPerUpdateProp;
         
         private SerializedProperty m_ParentSelectionOperationTypeProp;
         private SerializedProperty m_CrossoverOperationTypeProp;
@@ -24,6 +26,7 @@ namespace GeneticAlgorithm
         private SerializedProperty m_ElitismRateProp;
         private SerializedProperty m_CrossoverRateProp;
         private SerializedProperty m_MutationRateProp;
+        private SerializedProperty m_FrontierWindowProp;
         
         private SerializedProperty m_TerminationConditionProp;
         
@@ -48,6 +51,8 @@ namespace GeneticAlgorithm
             
             m_IsFrameDependentProp = property.FindPropertyRelative("isFrameDependent");
             m_FramesPerSecondProp = property.FindPropertyRelative("framesPerSeconds");
+            m_FramesPerActionProp = property.FindPropertyRelative("framesPerAction");
+            m_StepsPerUpdateProp = property.FindPropertyRelative("stepsPerUpdate");
             
             m_ParentSelectionOperationTypeProp = property.FindPropertyRelative("parentSelectionOperator");
             m_CrossoverOperationTypeProp = property.FindPropertyRelative("crossoverOperator");
@@ -56,6 +61,7 @@ namespace GeneticAlgorithm
             m_ElitismRateProp = property.FindPropertyRelative("elitismRate");
             m_CrossoverRateProp = property.FindPropertyRelative("crossoverRate");
             m_MutationRateProp = property.FindPropertyRelative("mutationRate");
+            m_FrontierWindowProp = property.FindPropertyRelative("frontierWindow");
             
             m_TerminationConditionProp = property.FindPropertyRelative("terminationCondition");
             
@@ -91,6 +97,12 @@ namespace GeneticAlgorithm
             if ((MutationOperatorType) m_MutationOperationTypeProp.intValue is not MutationOperatorType.None)
             {
                 EditorGUI.PropertyField(rect, m_MutationRateProp);
+                rect.y += rect.height + EditorGUIUtility.standardVerticalSpacing;
+            }
+
+            if ((MutationOperatorType) m_MutationOperationTypeProp.intValue is MutationOperatorType.Frontier)
+            {
+                EditorGUI.PropertyField(rect, m_FrontierWindowProp);
                 rect.y += rect.height + EditorGUIUtility.standardVerticalSpacing;
             }
             
@@ -141,6 +153,12 @@ namespace GeneticAlgorithm
             if (m_IsFrameDependentProp.boolValue)
             {
                 EditorGUI.PropertyField(rect, m_FramesPerSecondProp);
+                rect.y += rect.height + EditorGUIUtility.standardVerticalSpacing;
+
+                EditorGUI.PropertyField(rect, m_FramesPerActionProp);
+                rect.y += rect.height + EditorGUIUtility.standardVerticalSpacing;
+
+                EditorGUI.PropertyField(rect, m_StepsPerUpdateProp);
                 rect.y += rect.height + EditorGUIUtility.standardVerticalSpacing;
             }
             

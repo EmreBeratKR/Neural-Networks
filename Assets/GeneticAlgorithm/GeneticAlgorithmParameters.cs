@@ -8,6 +8,10 @@ namespace GeneticAlgorithm
     {
         public bool isFrameDependent;
         public int framesPerSeconds;
+        [Min(1)]
+        public int framesPerAction;
+        [Min(1)]
+        public int stepsPerUpdate;
         
         public int populationCount;
         public int brainSize;
@@ -38,5 +42,7 @@ namespace GeneticAlgorithm
         public float crossoverRate;
         [Range(0f, 1f)]
         public float mutationRate;
+        [Min(1)]
+        public int frontierWindow;
     }
 }

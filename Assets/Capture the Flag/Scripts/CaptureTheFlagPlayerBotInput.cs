@@ -22,6 +22,7 @@ namespace Capture_the_Flag
                 m_Player.Stop();
                 return;
             }
+            brain.MarkActionUsed(m_BrainIndex);
             var action = brain.GetAction(m_BrainIndex);
             m_BrainIndex += 1;
 

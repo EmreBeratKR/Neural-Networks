@@ -45,7 +45,7 @@ namespace GeneticAlgorithm
         {
             if (m_Parameters.isFrameDependent)
             {
-                Application.targetFrameRate = m_Parameters.framesPerSeconds;
+                Application.targetFrameRate = -1;
             }
             
             m_Environment.OnSimulationDone += OnSimulationDone;
@@ -65,7 +65,9 @@ namespace GeneticAlgorithm
         {
             if (m_Parameters.isFrameDependent)
             {
+                QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = m_Parameters.framesPerSeconds;
+                m_Parameters.stepsPerUpdate = 1;
             }
             
             var data = JsonUtility.FromJson<PopulationSaveData>(json);
@@ -99,7 +101,9 @@ namespace GeneticAlgorithm
         {
             if (m_Parameters.isFrameDependent)
             {
+                QualitySettings.vSyncCount = 0;
                 Application.targetFrameRate = m_Parameters.framesPerSeconds;
+                m_Parameters.stepsPerUpdate = 1;
             }
             
             var data = JsonUtility.FromJson<PopulationSaveData>(json);
@@ -392,19 +396,32 @@ namespace GeneticAlgorithm
             IGeneticAlgorithmBrain newBrain;
             var a = SelectParent().GetBrain();
             var b = SelectParent().GetBrain();
+            int frontier;
 
             if (Random.Range(0f, 1f) <= parameters.crossoverRate)
             {
                 newBrain = Crossover(a, b);
+                frontier = Mathf.Max(a.GetLastUsedIndex(), b.GetLastUsedIndex());
             }
             else
             {
-                newBrain = Random.Range(0f, 1f) <= 0.5f ? a.Copy() : b.Copy();
+                var chosen = Random.Range(0f, 1f) <= 0.5f ? a : b;
+                newBrain = chosen.Copy();
+                frontier = chosen.GetLastUsedIndex();
             }
 
             if (m_Parameters.mutationOperator is MutationOperatorType.Random)
             {
                 newBrain.Mutate(m_Parameters.mutationRate);
+            }
+            else if (m_Parameters.mutationOperator is MutationOperatorType.Frontier)
+            {
+                if (frontier < 0)
+                {
+                    frontier = newBrain.GetSize() - 1;
+                }
+
+                newBrain.MutateFrontier(m_Parameters.mutationRate, frontier, m_Parameters.frontierWindow);
             }
 
             return newBrain;

@@ -433,7 +433,7 @@ namespace DonkeyKong
 
         public int GetFrameIndex()
         {
-            return Mathf.FloorToInt(m_FrameIndex / 5f);
+            return Mathf.FloorToInt((float) m_FrameIndex / m_Game.GetFramesPerAction());
         }
         
         public void Stop()

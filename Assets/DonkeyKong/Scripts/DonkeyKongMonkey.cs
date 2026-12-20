@@ -20,6 +20,7 @@ namespace DonkeyKong
 
         private void Awake()
         {
+            _animator.enabled = false;
             DonkeyKongBarrel.OnAnyDestroyed += OnBarrelDestroyed;
         }
 
@@ -38,14 +39,17 @@ namespace DonkeyKong
 
         public void Step()
         {
+            var dt = _game.GetDeltaTime();
             var barrelThrowInterval = _game.GetConfig().barrelThrowInterval;
-            m_ElapsedTime += _game.GetDeltaTime();
+            m_ElapsedTime += dt;
 
             if (!m_Throwing && m_ElapsedTime + 0.67f > barrelThrowInterval)
             {
                 m_Throwing = true;
                 _animator.SetTrigger("throwBarrel");
             }
+
+            _animator.Update(dt);
 
             for (var i = 0; i < m_Barrels.Count; )
             {
@@ -108,6 +112,9 @@ namespace DonkeyKong
             m_Barrels.Clear();
             m_Throwing = false;
             m_ElapsedTime = 0f;
+            _animator.ResetTrigger("throwBarrel");
+            _animator.Rebind();
+            _animator.Update(0f);
         }
     }
 }

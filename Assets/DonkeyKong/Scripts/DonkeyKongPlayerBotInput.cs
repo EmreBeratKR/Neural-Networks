@@ -28,6 +28,7 @@ namespace DonkeyKong
 
             if (frameIndex < 0) return false;
             
+            brain.MarkActionUsed(frameIndex);
             return brain.GetAction(frameIndex) == action;
         }
         

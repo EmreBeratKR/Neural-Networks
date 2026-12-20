@@ -3066,6 +3066,7 @@ MonoBehaviour:
     barrelGravity: 1.5
     barrelLadderFallChance: 0.2
     barrelThrowInterval: 4.5
+  _drawPathGizmos: 1
 --- !u!1 &914861400
 GameObject:
   m_ObjectHideFlags: 0
@@ -3104,6 +3105,8 @@ MonoBehaviour:
   _parameters:
     isFrameDependent: 1
     framesPerSeconds: 30
+    framesPerAction: 5
+    stepsPerUpdate: 1
     populationCount: 256
     brainSize: 60
     isFixedBrainSize: 0
@@ -3112,7 +3115,7 @@ MonoBehaviour:
     generationPerBrainSizeIncrease: 25
     parentSelectionOperator: 0
     crossoverOperator: 0
-    mutationOperator: 1
+    mutationOperator: 2
     terminationCondition: 0
     lowVarianceSampleCount: 0
     lowVarianceThreshold: 0
@@ -3121,6 +3124,7 @@ MonoBehaviour:
     elitismRate: 0.01
     crossoverRate: 0.05
     mutationRate: 0.05
+    frontierWindow: 20
   _fitnessGraphScale: {x: 2, y: 2}
   _fitnessGraphOffset: {x: -8.51, y: 1.13}
   _fitnessGraphDotRadius: 0.01

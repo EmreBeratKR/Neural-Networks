@@ -55,17 +55,25 @@ namespace DonkeyKong
         {
             if (!m_IsStarted) return;
 
-            m_Monkey.Step();
+            var steps = _useHumanControls ? 1 : Mathf.Max(1, m_GaParameters.stepsPerUpdate);
 
-            for (var i = 0; i < m_Players.Count; i++)
+            for (var s = 0; s < steps; s++)
             {
-                m_Players[i].Step();
-            }
+                if (!m_IsStarted) break;
 
-            if (IsGameDone())
-            {
-                m_IsStarted = false;
-                OnSimulationDone?.Invoke();
+                m_Monkey.Step();
+
+                for (var i = 0; i < m_Players.Count; i++)
+                {
+                    m_Players[i].Step();
+                }
+
+                if (IsGameDone())
+                {
+                    m_IsStarted = false;
+                    OnSimulationDone?.Invoke();
+                    break;
+                }
             }
         }
 
@@ -131,6 +139,11 @@ namespace DonkeyKong
         public float GetDeltaTime()
         {
             return 1f / m_GaParameters.framesPerSeconds;
+        }
+
+        public int GetFramesPerAction()
+        {
+            return Mathf.Max(1, m_GaParameters.framesPerAction);
         }
 
         public Vector2 GetStartPosition()

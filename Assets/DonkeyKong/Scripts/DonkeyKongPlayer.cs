@@ -39,6 +39,7 @@ namespace DonkeyKong
 
         private DonkeyKongLadder m_ClimbingLadder;
         private float m_MaxPathProgress;
+        private int m_WinFrameIndex;
         private List<DonkeyKongBarrel> m_EscapedBarrels = new();
         
 
@@ -60,10 +61,11 @@ namespace DonkeyKong
                 return;
             }
             
-            m_FrameIndex += 1;
             _animator.SetInteger("state", (int) m_State);
             
-            if (!IsPlaying()) return;
+            if (!IsPlaying() || m_IsStop) return;
+
+            m_FrameIndex += 1;
             
             if (m_State is PlayerState.Jump && m_IsGrounded && m_VerticalVelocity <= 0f)
             {
@@ -192,6 +194,8 @@ namespace DonkeyKong
         
         private void CheckBarrelJumpEscape()
         {
+            if (m_State is not PlayerState.Jump) return;
+
             var barrels = m_Game.GetMonkey().GetBarrels();
 
             try
@@ -245,6 +249,7 @@ namespace DonkeyKong
         private void Win()
         {
             m_State = PlayerState.Win;
+            m_WinFrameIndex = m_FrameIndex;
             Stop();
         }
         
@@ -404,6 +409,7 @@ namespace DonkeyKong
             m_FrameIndex = -1;
             m_IsStop = false;
             m_MaxPathProgress = 0f;
+            m_WinFrameIndex = 0;
             m_ClimbingLadder = null;
             m_EscapedBarrels.Clear();
             
@@ -469,8 +475,19 @@ namespace DonkeyKong
         {
             var currentProgress = EvaluateCurrentPathProgress();
             var pathProgress = currentProgress * 0.75f + m_MaxPathProgress * 0.25f;
+            var barrelJumpBonus = Mathf.Min(m_EscapedBarrels.Count, 6) * 0.5f;
+            var score = pathProgress + barrelJumpBonus;
 
-            return pathProgress + 0.05f;
+            if (m_State is PlayerState.Dead)
+            {
+                score *= 0.75f;
+            }
+
+            var winBonus = m_State is PlayerState.Win
+                ? 100f + 5000f / (1f + m_WinFrameIndex)
+                : 0f;
+
+            return score + winBonus + 0.05f;
         }
     }
 }

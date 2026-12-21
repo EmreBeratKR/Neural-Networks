@@ -17,6 +17,7 @@ namespace GeneticAlgorithm
         private IGeneticAlgorithmEnvironment m_Environment;
         private GeneticAlgorithmParameters m_Parameters;
         private List<float> m_AverageFitnessValues;
+        private List<float> m_BestFitnessValues;
         private int m_GenerationNumber;
         private float m_FitnessSum;
         private float[] m_FitnessValues;
@@ -55,6 +56,7 @@ namespace GeneticAlgorithm
             m_FitnessValues = new float[m_Population.Length];
             CreateInitialPopulation();
             m_AverageFitnessValues = new List<float>();
+            m_BestFitnessValues = new List<float>();
             SetGenerationNumber(1);
             OnBrainSizeChanged?.Invoke(m_Population[0].GetBrain().GetSize());
             
@@ -91,6 +93,9 @@ namespace GeneticAlgorithm
             }
             
             m_AverageFitnessValues = data.averageFitnessValues.Take(data.generationNumber).ToList();
+            m_BestFitnessValues = data.entities.Length > 0
+                ? new List<float> { data.entities.Max(e => e.fitness) }
+                : new List<float>();
             SetGenerationNumber(data.generationNumber);
             OnBrainSizeChanged?.Invoke(m_Population[0].GetBrain().GetSize());
             
@@ -124,6 +129,7 @@ namespace GeneticAlgorithm
             m_Population[0].SetBrain(brain);
             
             m_AverageFitnessValues = data.averageFitnessValues.Take(1).ToList();
+            m_BestFitnessValues = new List<float> { entity.fitness };
             SetGenerationNumber(data.generationNumber);
             OnBrainSizeChanged?.Invoke(m_Population[0].GetBrain().GetSize());
             
@@ -139,6 +145,13 @@ namespace GeneticAlgorithm
         public List<float> GetFitnessValues()
         {
             return m_AverageFitnessValues;
+        }
+
+        public float GetBestFitness()
+        {
+            return m_BestFitnessValues is { Count: > 0 }
+                ? m_BestFitnessValues.Max()
+                : 0f;
         }
         
         public PopulationSaveData GetCurrentPopulationSaveData()
@@ -329,8 +342,10 @@ namespace GeneticAlgorithm
             }
             
             var averageFitness = m_FitnessValues.Average(e => e);
+            var bestFitness = m_FitnessValues.Max();
 
             m_AverageFitnessValues.Add(averageFitness);
+            m_BestFitnessValues.Add(bestFitness);
             m_FitnessSum = m_FitnessValues.Sum(e => e);
         }
 

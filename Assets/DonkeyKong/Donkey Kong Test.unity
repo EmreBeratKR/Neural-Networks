@@ -3101,7 +3101,7 @@ MonoBehaviour:
   _brainSizeText: {fileID: 2038024371}
   _bestFitnessText: {fileID: 1990291129}
   _mode: 0
-  _saveFile: {fileID: 0}
+  _saveFile: {fileID: 4900000, guid: b7b58bc8021f2465c82c462ec7d3ed2c, type: 3}
   _parameters:
     isFrameDependent: 1
     framesPerSeconds: 30
@@ -3128,7 +3128,7 @@ MonoBehaviour:
   _fitnessGraphScale: {x: 2, y: 2}
   _fitnessGraphOffset: {x: -8.51, y: 1.13}
   _fitnessGraphDotRadius: 0.01
-  _savePath: 
+  _savePath: Assets/DonkeyKong/Saves
   _save: 0
 --- !u!4 &914861402
 Transform:

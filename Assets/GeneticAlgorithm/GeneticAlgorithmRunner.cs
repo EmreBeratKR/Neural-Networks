@@ -120,6 +120,8 @@ namespace GeneticAlgorithm
 
         private void OnGenerationEvaluated(int generationNumber)
         {
+            UpdateBestFitnessText();
+
             if (_save)
             {
                 var save = m_Model.GetCurrentPopulationSaveData();
@@ -148,9 +150,7 @@ namespace GeneticAlgorithm
 
         private void UpdateBestFitnessText()
         {
-            var best = m_Model.GetFitnessValues()
-                .OrderByDescending(e => e)
-                .FirstOrDefault();
+            var best = m_Model.GetBestFitness();
             _bestFitnessText.text = $"Best Fitness: {best:f3}";
         }
     }

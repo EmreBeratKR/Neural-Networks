@@ -30,6 +30,7 @@ namespace DonkeyKong
         private DonkeyKongPathProgress m_PathProgress;
         private Random m_Random;
         private bool m_IsStarted;
+        private float m_HumanStepAccumulator;
 
 
         private void OnDrawGizmos()
@@ -55,7 +56,23 @@ namespace DonkeyKong
         {
             if (!m_IsStarted) return;
 
-            var steps = _useHumanControls ? 1 : Mathf.Max(1, m_GaParameters.stepsPerUpdate);
+            int steps;
+            if (_useHumanControls)
+            {
+                var dt = GetDeltaTime();
+                m_HumanStepAccumulator = Mathf.Min(m_HumanStepAccumulator + Time.deltaTime, dt * 4f);
+                steps = 0;
+
+                while (m_HumanStepAccumulator >= dt)
+                {
+                    m_HumanStepAccumulator -= dt;
+                    steps++;
+                }
+            }
+            else
+            {
+                steps = Mathf.Max(1, m_GaParameters.stepsPerUpdate);
+            }
 
             for (var s = 0; s < steps; s++)
             {
@@ -117,6 +134,7 @@ namespace DonkeyKong
             var config = GetConfig();
             
             m_IsStarted = false;
+            m_HumanStepAccumulator = 0f;
             m_Random = new Random(config.seed);
             m_Monkey.ResetState();
         }
